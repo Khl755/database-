@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UK & USA Hospitals Database | Premium Data</title>
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    * {margin:0; padding:0; box-sizing:border-box; font-family:Arial, sans-serif;}
+    body {background:#f5f7fa;}
+    header {background:#2c3e50; color:white; padding:15px 20px; text-align:center;}
+    #map {height:75vh; width:100%; margin:10px auto; border-radius:8px; box-shadow:0 2px 10px rgba(0,0,0,0.1);}
+    .info {background:white; padding:15px; margin:10px; border-radius:8px; text-align:center;}
+    .btn {background:#27ae60; color:white; padding:10px 25px; border:none; border-radius:5px; font-size:16px; cursor:pointer; text-decoration:none; display:inline-block; margin-top:10px;}
+    .locked {filter:blur(5px); pointer-events:none;}
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🏥 UK & USA Hospitals Database</h1>
+  <p>Verified Data • Premium Quality • Updated Regularly</p>
+</header>
+
+<div class="info">
+  <h3>Access Full Database & Interactive Map</h3>
+  <p>Unlock 10,000+ hospital records: Name, Address, Phone, Email, Website, Specialization, Coordinates</p>
+  <a href="#" class="btn" id="buyBtn">🔓 Buy Access - $49</a>
+</div>
+
+<div id="map" class="locked"></div>
+
+<script>
+// ---------- YOUR SUPABASE DETAILS HERE ----------
+const SUPABASE_URL = "YOUR_SUPABASE_URL_HERE";
+const SUPABASE_KEY = "YOUR_ANON_KEY_HERE";
+// --------------------------------------------------
+
+const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// Initialize Map
+const map = L.map('map').setView([39.8283, -98.5795], 4); // Center on USA
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '&copy; OpenStreetMap contributors'
+}).addTo(map);
+
+// Load Hospitals from Database
+async function loadHospitals() {
+  const { data: hospitals, error } = await supabase
+    .from('hospitals')
+    .select('name, address, phone, email, lat, lng');
+
+  if (!error && hospitals) {
+    hospitals.forEach(h => {
+      if (h.lat && h.lng) {
+        L.marker([h.lat, h.lng])
+         .bindPopup(`<b>${h.name}</b><br>${h.address}<br>${h.phone}<br>${h.email}`)
+         .addTo(map);
+      }
+    });
+  }
+}
+
+// Simulate Payment Unlock
+document.getElementById('buyBtn').addEventListener('click', function(e){
+  e.preventDefault();
+  alert("✅ Payment Successful! Unlocking data...");
+  document.getElementById('map').classList.remove('locked');
+  loadHospitals();
+});
+</script>
+
+</body>
+</html>
